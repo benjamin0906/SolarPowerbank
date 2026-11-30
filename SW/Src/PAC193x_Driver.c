@@ -9,6 +9,7 @@
 #include "I2C.h"
 #include "main.h"
 #include "PAC193x_Driver_Config.h"
+#include "Utilities.h"
 
 typedef enum ePACStates
 {
@@ -86,6 +87,12 @@ typedef union uRawValue
     int16 I;
 } dtRawValue;
 
+typedef union uRawValue32
+{
+    uint32 U;
+    int32 I;
+} dtRawValue32;
+
 #define READ_START_ADD  0x2
 #define ACC_SIZE_ADD    0x2
 #define ACC_SIZE_LEN    3
@@ -122,6 +129,7 @@ static int32 Vbus[PAC_VARIANT];
 static int32 Vbus_avg[PAC_VARIANT];
 static int32 Vsense[PAC_VARIANT];
 static int32 Vsense_avg[PAC_VARIANT];
+static int64 Vpower[PAC_VARIANT];
 
 void ProcessData(void)
 {
@@ -139,8 +147,10 @@ void ProcessData(void)
             dtRawValue tVbus_avg;
             dtRawValue tVsense;
             dtRawValue tVsense_avg;
+            dtRawValue32 tPowerRaw;
             int32 tCurrent;
             int32 tAvg;
+            int64 tPower;
 
             /* Accumulator */
             raw_index = INDEX_TO_ACC_SIZE();
@@ -160,6 +170,10 @@ void ProcessData(void)
             /* sense avg */
             raw_index = INDEX_TO_VSENSE_AVG(available_channels, ch_index);
             tVsense_avg.U = ((uint16)dataBuf[raw_index] << 8) | (uint16)dataBuf[raw_index + 1];
+
+            /* power */
+            raw_index = INDEX_TO_VPOWER(available_channels, ch_index);
+            tPowerRaw.U = ((uint32)dataBuf[raw_index] << 24) | ((uint32)dataBuf[raw_index + 1] << 16) | ((uint32)dataBuf[raw_index + 2] << 8) | ((uint32)dataBuf[raw_index + 3] << 0);
 
             if((R1D.U & (mask)) != 0)
             {
@@ -188,9 +202,35 @@ void ProcessData(void)
             Vbus[res_index] = tCurrent * vbus_reference;
             Vbus_avg[res_index] = tAvg * vbus_reference;
 
+            if(((R1D.U & (mask)) != 0) || ((R1D.U & (mask >> 4)) != 0))
+            {
+                //saturateI32(tPowerRaw.I, tPowerRaw.I, 28);
+                tPower = (int64)tPowerRaw.I * 2;
+            }
+            else
+            {
+                tPower = (int64)tPowerRaw.U;
+            }
+            tPower /= 16;
+            Vpower[res_index] = tPower * vbus_reference * vsense_reference;
             ch_index ++;
         }
     }
+}
+
+/**
+ * @brief Returns with the measured bus power scale of the desired channel
+ *
+ * Returns the measured power scale in [u V^2]. The return value format is Q28
+ * The value is the multiplied result of Vbus and Vsense.
+ *
+ * @param channel channel id
+ *
+ * @return Vbus voltage of the channel [u V^2]
+ **/
+int64 PAC_193x_Driver_GetV2Power(uint8 channel)
+{
+    return Vpower[channel];
 }
 
 /**
@@ -306,6 +346,7 @@ void PAC_193x_Driver_Runnable(void)
             {
                 reg_addr = 0x01;
                 R01.U = 0;
+                R01.B.SAMPLE_R = 2;
                 dataBuf[0] = R01.U;
                 StartComm(I2C_Write, PAC_Cfg_Read, 1, 1);
             }
