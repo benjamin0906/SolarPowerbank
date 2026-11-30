@@ -150,52 +150,16 @@ void BqLayout_Faults_Runnable(void)
         EntryHandler(headline, entries, sizeof(entries) / sizeof(entries[0]), 0);
 }
 
-static uint8 a;
-static uint8 b;
-
-static void increase(void)
-{
-    a++;
-}
-
-static void decrease(void)
-{
-    a--;
-}
-
-static uint32 value(uint8 type)
-{
-    if(type == 0)
-    return a;
-    else
-        return b;
-}
-
-static void increase2(void)
-{
-    b++;
-}
-
-static void decrease2(void)
-{
-    b--;
-}
-
-
 uint8 BqLayout_Cfg_Runnable(uint8 buttons)
 {
     const uint8 *headline = (uint8*)"       CONFIG";
-    dtEntryDesc entries[9] = {
-        {.name = (uint8*)"abc", .name_length = sizeof("abc"), .value_api = value, .argument = 0, .formatter = NumFormat, .increase_api = increase, .decrease_api = decrease, .highlight_enable = 1},
-        {.name = (uint8*)"def", .name_length = sizeof("def"), .value_api = value, .argument = 1,  .formatter = NumFormat, .increase_api = increase2, .decrease_api = decrease2, .highlight_enable = 1},
+    dtEntryDesc entries[] = {
         {.name = (uint8*)"Ichg", .name_length = sizeof("Ichg"), .value_api = GetProperty, .argument = 12,  .formatter = NumFormat, .increase_api = BQ25690_IncreaseICHG, .decrease_api = BQ25690_DecreaseICHG, .highlight_enable = 1},
         {.name = (uint8*)"IchgOver", .name_length = sizeof("IchgOver"), .value_api = GetProperty, .argument = 13,  .formatter = NumFormat, .increase_api = BQ25690_IncreaseICHGOver, .decrease_api = BQ25690_DecreaseICHGOver, .highlight_enable = 1},
         {.name = (uint8*)"EN_CHG", .name_length = sizeof("EN_CHG"), .value_api = GetProperty, .argument = 14,  .formatter = NumFormat, .increase_api = BQ25690_EnableCharge, .decrease_api = BQ25690_DisableCharge, .highlight_enable = 1},
         {.name = (uint8*)"Vindpm", .name_length = sizeof("Vindpm"), .value_api = GetProperty, .argument = 15,  .formatter = NumFormat, .increase_api = BQ25690_IncreaseVINDPM, .decrease_api = BQ25690_DecreaseVINDPM, .highlight_enable = 1},
         {.name = (uint8*)"Iindpm", .name_length = sizeof("Iindpm"), .value_api = GetProperty, .argument = 16,  .formatter = NumFormat, .increase_api = BQ25690_IncreaseIINDPM, .decrease_api = BQ25690_DecreaseIINDPM, .highlight_enable = 1},
-        {.name = (uint8*)"def7", .name_length = sizeof("def7"), .value_api = value, .argument = 1,  .formatter = NumFormat, .increase_api = increase2, .decrease_api = decrease2, .highlight_enable = 1},
-        {.name = (uint8*)"def8", .name_length = sizeof("def8"), .value_api = value, .argument = 1,  .formatter = NumFormat, .increase_api = increase2, .decrease_api = decrease2, .highlight_enable = 1},
-};
+        };
     return EntryHandler(headline, entries, sizeof(entries) / sizeof(entries[0]), buttons);
 }
 

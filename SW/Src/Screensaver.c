@@ -105,14 +105,14 @@ void ObjCollisionHandler(dtObjDesc *list, uint8 length)
         if((cc.lengthQ8 <= (4 << 8)) && (cc.lengthQ8 < cc_prev.lengthQ8))
         {
             int16 t;
-            volatile int16 nXQ8;
-            volatile int16 nYQ8;
-            volatile int16 tXQ8;
-            volatile int16 tYQ8;
-            volatile int16 v1_nominal;
-            volatile int16 v1_tangential;
-            volatile int16 v2_nominal;
-            volatile int16 v2_tangential;
+            int16 nXQ8;
+            int16 nYQ8;
+            int16 tXQ8;
+            int16 tYQ8;
+            int16 v1_nominal;
+            int16 v1_tangential;
+            int16 v2_nominal;
+            int16 v2_tangential;
 
             nXQ8 = ((int32)cc.x << 16) / cc.lengthQ8;
             nYQ8 = ((int32)cc.y << 16) / cc.lengthQ8;
