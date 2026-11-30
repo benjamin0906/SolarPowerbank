@@ -35,9 +35,22 @@ typedef struct sBqInfo
     uint32 CHG_TMR_Fault    :1;
     uint32 CV_TMR_Fault     :1;
     uint32 T_SHUT_Fault     :1;
+    uint32 ICHG_Overwrite   :1;
+    uint32 EN_CHG           :1;
 } dtBqInfo;
 
 extern void BQ25690_Runnable(void);
 extern const dtBqInfo* BQ25690_GetInfo(void);
+extern void BQ25690_IncreaseICHG(void);
+extern void BQ25690_DecreaseICHG(void);
+extern void BQ25690_DecreaseICHGOver(void);
+extern void BQ25690_IncreaseICHGOver(void);
+extern void BQ25690_EnableCharge(void);
+extern void BQ25690_DisableCharge(void);
+extern void BQ25690_IncreaseVINDPM(void);
+extern void BQ25690_DecreaseVINDPM(void);
+extern void BQ25690_IncreaseIINDPM(void);
+extern void BQ25690_DecreaseIINDPM(void);
+
 
 #endif /* BQ25690_DRIVER_H_ */

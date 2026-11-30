@@ -80,6 +80,31 @@ void MeasLayout_Layout(void)
     i += UQNumToStr(temp, 16, 2, &string[i]);
     string[i++] = '\n';
 
+    temp = (((PAC_193x_Driver_GetV2Power(0) / 10) / 1000));
+    string[i++] = 'W';
+    string[i++] = '1';
+    string[i++] = ':';
+    string[i++] = ' ';
+    if(temp < 0)
+    {
+        string[i++] = '-';
+        temp *= -1;
+    }
+    i += UQNumToStr(temp, 28, 4, &string[i]);
+    string[i++] = '\n';
+
+    temp = ((PAC_193x_Driver_GetV2Power(1) / 10) / 1000);
+    string[i++] = 'W';
+    string[i++] = '2';
+    string[i++] = ':';
+    string[i++] = ' ';
+    if(temp < 0)
+    {
+        string[i++] = '-';
+        temp *= -1;
+    }
+    i += UQNumToStr(temp, 28, 2, &string[i]);
+
     string[i] = 0;
     OLED_Driver_PutString(string);
 }

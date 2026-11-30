@@ -30,6 +30,7 @@
 #include "PAC193x_Driver.h"
 #include "MeasLayout.h"
 #include "BtnDriver.h"
+#include "Screensaver.h"
 
 #if !defined(__SOFT_FP__) && defined(__ARM_FP)
   #warning "FPU is not initialized, but the project is compiling for an FPU. Please initialize the FPU before use."
@@ -54,8 +55,6 @@ uint8 TimePassed(uint32 timestamp, uint32 limit)
 
 void Led(void)
 {
-
-    GPIO_Set(PortA_5, Toggle);
     Ticks++;
 }
 
@@ -64,13 +63,13 @@ static void MenuHandling(void);
 int main(void)
 {
     const dtGPIOConfig OutPPCfg = {.DefState = 0, .Mode = Output, .PUPD = NoPull, .Speed = Medium, .Type = PushPull};
-    dtGPIOConfig I2cCfg = {.DefState = 0, .Mode = Alt6, .PUPD = NoPull, .Speed = Medium, .Type = OpenDrain};
-    dtGPIOConfig spipin = {.DefState = 0, .Mode = Alt0, .PUPD = NoPull, .Speed = Medium, .Type = PushPull};
+    dtGPIOConfig I2cCfg = {.DefState = 0, .Mode = Alt6, .PUPD = NoPull, .Speed = High, .Type = OpenDrain};
+    dtGPIOConfig spipin = {.DefState = 0, .Mode = Alt0, .PUPD = NoPull, .Speed = High, .Type = PushPull};
     dtRccClockTreeCfg ClockCfg = {
         .SysClockCfg = SysClock_HSI,    .LsiClock = 0,      .RtcClockSel = 0,   .AhbPrescaler = 0,
         .ApbPrescaler = 0,              .HsiDiv = 0,        .HsikerDiv = 0,     .SysDiv = 0,
         .Usart1ClockSel = 0,            .I2C1ClockSel = 0,  .I2SClockSel = 0,   .FdCanClockSel = 0};
-    dtI2cConfig i2c_cfg = {.AnalogFilter = 0, .TimingReg = 0x70302E39};
+    dtI2cConfig i2c_cfg = {.AnalogFilter = 0, .TimingReg = 0x00901850};
     dtSpiConf spi_cfg = {.CHPA = 0, .CPOL = 0, .ClockDiv = SpiDiv16, .CsFrameLength = 1, .DataSize = Size8Bit, .Instance = 0, .LsbOrMsb = 0, .ChipSelectPin = PortA_4};
 
     RCC_ClockTreeInit(ClockCfg);
@@ -113,7 +112,9 @@ int main(void)
 	    OLED_Driver_Runnable();
 	    BQ25690_Runnable();
 	    PAC_193x_Driver_Runnable();
+	    GPIO_Set(PortA_5, Set);
 	    MenuHandling();
+        GPIO_Set(PortA_5, Clear);
 	}
 }
 
@@ -134,7 +135,8 @@ void MenuHandling(void)
             }
             else if(btn1)
             {
-                display_state = 3;
+                display_state = 4;
+                Screensaver_Init();
             }
             break;
         case 1:
@@ -164,12 +166,24 @@ void MenuHandling(void)
             {
                 if(btn3)
                 {
-                    display_state = 0;
+                    display_state = 4;
+                    Screensaver_Init();
                 }
                 else if(btn1)
                 {
                     display_state = 2;
                 }
+            }
+            break;
+        case 4:
+            Screensaver_Runnable();
+            if(btn3)
+            {
+                display_state = 0;
+            }
+            else if(btn1)
+            {
+                display_state = 3;
             }
             break;
     }
